@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DevX Prime</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="DEVX PRIME (2).png" alt="DEVX Prime Logo">
+                <h2>DevX Prime</h2>
+            </div>
+            <div class="nav-links">
+                <span id="userDisplay" class="user-info"></span>
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <ul class="sidebar-menu">
+                    <li><a href="#" data-section="overview" class="menu-item active">📊 Overview</a></li>
+                    <li><a href="#" data-section="products" class="menu-item products-menu">🛍️ Products</a></li>
+                    <li><a href="#" data-section="orders" class="menu-item orders-menu">📦 Orders</a></li>
+                    <li><a href="#" data-section="earnings" class="menu-item seller-menu" style="display:none;">💰 Earnings</a></li>
+                    <li><a href="#" data-section="profile" class="menu-item">👤 Profile</a></li>
+                    <li><a href="#" data-section="users" class="menu-item admin-menu" style="display:none;">👥 Users</a></li>
+                    <li><a href="#" data-section="approvals" class="menu-item admin-menu" style="display:none;">✅ Approvals</a></li>
+                    <li><a href="#" data-section="reports" class="menu-item admin-menu" style="display:none;">🚨 Reports</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="dashboard-content">
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section active">
+                <div class="section-header">
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome back, <span id="userName"></span>!</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3 id="totalOrders">0</h3>
+                            <p>Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3 id="totalRevenue">$0</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <h3 id="activeProducts">0</h3>
+                            <p>Active Products</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-info">
+                            <h3 id="avgRating">0.0</h3>
+                            <p>Average Rating</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Products</h1>
+                    <button id="addProductBtn" class="btn btn-primary seller-only" style="display:none;">Add Product</button>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Orders</h1>
+                    <select id="orderFilter" class="filter-select">
+                        <option value="all">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                
+                <div class="orders-list" id="ordersList">
+                    <!-- Orders will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Profile Settings</h1>
+                </div>
+                
+                <div class="profile-content">
+                    <div class="profile-info">
+                        <h3>Personal Information</h3>
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="profileFirstName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="profileLastName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <input type="text" id="profileRole" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-security">
+                        <h3>Security Settings</h3>
+                        
+                        <!-- Email Change (Seller Only) -->
+                        <div class="form-group seller-only" style="display: none;">
+                            <label for="newEmail">Email Address</label>
+                            <input type="email" id="newEmail" placeholder="Enter new email">
+                            <button class="btn btn-outline" onclick="dashboardManager.changeEmail()">Update Email</button>
+                        </div>
+                        
+                        <!-- Password Change -->
+                        <div class="form-group">
+                            <h4>Change Password</h4>
+                            <input type="password" id="currentPassword" placeholder="Current password">
+                            <input type="password" id="newPassword" placeholder="New password">
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                            <button class="btn btn-primary" onclick="dashboardManager.changePassword()">Change Password</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section (Admin Only) -->
+            <section id="users" class="dashboard-section">
+                <div class="section-header">
+                    <h1>User Management</h1>
+                </div>
+                
+                <div class="users-list" id="usersList">
+                    <!-- Users will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Seller Approvals Section (Admin Only) -->
+            <section id="approvals" class="dashboard-section">
+                <div class="section-header">
+                    <h1>Seller Applications</h1>
+                    <div class="approval-filters">
+                        <select id="approvalFilter" class="filter-select">
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="approvals-list" id="approvalsList">
+                    <!-- Seller applications will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Earnings Section (Seller Only) -->
+            <section id="earnings" class="dashboard-section">
+                <div class="section-header">
+                    <h1>My Earnings</h1>
+                    <button id="withdrawBtn" class="btn btn-primary">Request Withdrawal</button>
+                </div>
+                
+                <div class="earnings-overview">
+                    <div class="earnings-cards">
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-info">
+                                <h3 id="totalRevenue">$0</h3>
+                                <p>Total Revenue</p>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <h3 id="totalCommission">$0</h3>
+                                <p>Commission (10%)</p>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon">💵</div>
+                            <div class="stat-info">
+                                <h3 id="netEarnings">$0</h3>
+                                <p>Net Earnings</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="withdrawals-list" id="withdrawalsList">
+                    <h3>Withdrawal History</h3>
+                    <!-- Withdrawals will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Reports Section (Admin Only) -->
+            <section id="reports" class="dashboard-section">
+                <div class="section-header">
+                    <h1>User Reports</h1>
+                </div>
+                
+                <div class="reports-list" id="reportsList">
+                    <!-- Reports will be dynamically loaded here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="productModal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Add Product</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" name="description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Price ($)</label>
+                    <input type="number" id="productPrice" name="price" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" name="category" required>
+                        <option value="">Select category</option>
+                        <option value="digital">Digital</option>
+                        <option value="service">Service</option>
+                        <option value="physical">Physical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Product Image URL</label>
+                    <input type="url" id="productImage" name="image" placeholder="https://example.com/image.jpg">
+                    <small>Leave empty for random image</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div id="withdrawalModal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Request Withdrawal</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="withdrawalForm">
+                <div class="form-group">
+                    <label for="withdrawalAmount">Amount ($)</label>
+                    <input type="number" id="withdrawalAmount" name="amount" step="0.01" required>
+                    <small>Minimum withdrawal: $50.00</small>
+                </div>
+                <div class="form-group">
+                    <label for="withdrawalMethod">Payment Method</label>
+                    <select id="withdrawalMethod" name="paymentMethod" required>
+                        <option value="">Select payment method</option>
+                        <option value="qris">QRIS</option>
+                        <option value="dana">DANA</option>
+                        <option value="gopay">GoPay</option>
+                        <option value="ovo">OVO</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="withdrawalDetails">Payment Details</label>
+                    <textarea id="withdrawalDetails" name="paymentDetails" placeholder="Enter your payment details (phone number, bank account, etc.)" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Request Withdrawal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Complete Payment</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="payment-content">
+                <div class="payment-summary">
+                    <h3>Order Summary</h3>
+                    <div class="payment-item">
+                        <span>Product:</span>
+                        <span id="paymentProductName"></span>
+                    </div>
+                    <div class="payment-item">
+                        <span>Price:</span>
+                        <span id="paymentPrice"></span>
+                    </div>
+                    <div class="payment-item">
+                        <span>Payment ID:</span>
+                        <span id="paymentId"></span>
+                    </div>
+                </div>
+                <div class="payment-methods">
+                    <h4>Select Payment Method</h4>
+                    <div class="payment-options">
+                        <button class="payment-btn" data-method="qris">
+                            <div class="payment-icon">📱</div>
+                            <span>QRIS</span>
+                        </button>
+                        <button class="payment-btn" data-method="dana">
+                            <div class="payment-icon">💵</div>
+                            <span>DANA</span>
+                        </button>
+                        <button class="payment-btn" data-method="gopay">
+                            <div class="payment-icon">💳</div>
+                            <span>GoPay</span>
+                        </button>
+                        <button class="payment-btn" data-method="ovo">
+                            <div class="payment-icon">📲</div>
+                            <span>OVO</span>
+                        </button>
+                        <button class="payment-btn" data-method="bank_transfer">
+                            <div class="payment-icon">🏦</div>
+                            <span>Bank Transfer</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="payment-instructions" id="paymentInstructions" style="display: none;">
+                    <h4>Payment Instructions</h4>
+                    <p id="paymentText"></p>
+                    <button class="btn btn-primary" id="confirmPayment">Confirm Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

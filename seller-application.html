@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Application - DevX Prime</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card glass-card">
+            <div class="auth-header">
+                <div class="logo">
+                    <img src="DEVX PRIME (2).png" alt="DEVX Prime Logo" style="max-height: 60px; margin-bottom: 1rem;">
+                    <h1>DevX Prime</h1>
+                    <p>Seller Application</p>
+                </div>
+            </div>
+
+            <div class="auth-content">
+                <div class="application-info">
+                    <h2>Become a Seller</h2>
+                    <p>Join our marketplace and start selling your products. All applications are reviewed by our admin team for security purposes.</p>
+                    <div class="security-notice">
+                        <h3>Security Notice</h3>
+                        <ul>
+                            <li>Applications are manually reviewed by admin</li>
+                            <li>Approved sellers receive secure credentials</li>
+                            <li>All activities are logged for security</li>
+                            <li>Verification process may take 24-48 hours</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <form id="sellerApplicationForm" class="auth-form">
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" name="lastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" required>
+                            <small>This will be used for communication only</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+62xxx" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Business Information</h3>
+                        <div class="form-group">
+                            <label for="businessName">Business Name</label>
+                            <input type="text" id="businessName" name="businessName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessType">Business Type</label>
+                            <select id="businessType" name="businessType" required>
+                                <option value="">Select business type</option>
+                                <option value="individual">Individual</option>
+                                <option value="small_business">Small Business</option>
+                                <option value="company">Company</option>
+                                <option value="freelancer">Freelancer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessDescription">Business Description</label>
+                            <textarea id="businessDescription" name="businessDescription" rows="4" placeholder="Describe your business and what you plan to sell..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Product Categories</h3>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="categories" value="digital"> Digital Products</label>
+                            <label><input type="checkbox" name="categories" value="service"> Services</label>
+                            <label><input type="checkbox" name="categories" value="physical"> Physical Products</label>
+                            <label><input type="checkbox" name="categories" value="other"> Other</label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Terms & Conditions</h3>
+                        <div class="terms-notice">
+                            <p>By submitting this application, you agree to:</p>
+                            <ul>
+                                <li>Provide accurate information</li>
+                                <li>Follow platform guidelines</li>
+                                <li>Undergo verification process</li>
+                                <li>Accept admin decision as final</li>
+                            </ul>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" name="terms" required>
+                                I agree to the terms and conditions
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="login.html">Login here</a></p>
+                    <p><a href="index.html">Back to Home</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/database.js"></script>
+    <script>
+        // Handle seller application submission
+        document.getElementById('sellerApplicationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            
+            // Get selected categories
+            const categories = [];
+            document.querySelectorAll('input[name="categories"]:checked').forEach(checkbox => {
+                categories.push(checkbox.value);
+            });
+            
+            if (categories.length === 0) {
+                alert('Please select at least one product category');
+                return;
+            }
+            
+            const applicationData = {
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                businessName: formData.get('businessName'),
+                businessType: formData.get('businessType'),
+                businessDescription: formData.get('businessDescription'),
+                categories: categories,
+                ip: await getClientIP(),
+                userAgent: navigator.userAgent
+            };
+            
+            try {
+                // Create seller request
+                const request = db.createSellerRequest(applicationData);
+                
+                // Show success message
+                showApplicationSuccess(request);
+                
+                // Reset form
+                e.target.reset();
+                
+            } catch (error) {
+                console.error('Application error:', error);
+                alert('Failed to submit application. Please try again.');
+            }
+        });
+        
+        // Get client IP (simplified version)
+        async function getClientIP() {
+            try {
+                // In production, use a proper IP detection service
+                return 'client_ip_' + Date.now();
+            } catch (error) {
+                return 'unknown';
+            }
+        }
+        
+        // Show application success
+        function showApplicationSuccess(request) {
+            const formContainer = document.querySelector('.auth-content');
+            
+            formContainer.innerHTML = `
+                <div class="application-success">
+                    <div class="success-icon">?</div>
+                    <h2>Application Submitted!</h2>
+                    <p>Thank you for your interest in becoming a seller.</p>
+                    <div class="application-details">
+                        <h3>Application Details</h3>
+                        <p><strong>Reference ID:</strong> ${request.id}</p>
+                        <p><strong>Status:</strong> Pending Review</p>
+                        <p><strong>Submitted:</strong> ${new Date(request.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div class="next-steps">
+                        <h3>Next Steps</h3>
+                        <ol>
+                            <li>Admin team will review your application</li>
+                            <li>You will receive email notification of the decision</li>
+                            <li>If approved, you'll receive secure login credentials</li>
+                            <li>Process typically takes 24-48 hours</li>
+                        </ol>
+                    </div>
+                    <div class="contact-info">
+                        <h3>Questions?</h3>
+                        <p>Contact our admin team at: <strong>+62 812-7416-4954</strong></p>
+                    </div>
+                    <button onclick="window.location.href='index.html'" class="btn btn-primary">Back to Home</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
